@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>まとめ - ギブスのリフレクション振り返り支援</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        
+        .container {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .cycle-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .cycle-step {
+            width: 130px;
+            height: 130px;
+            margin: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+        
+        .cycle-step:hover {
+            transform: scale(1.05);
+        }
+        
+        .step-1 { background-color: #3498db; }
+        .step-2 { background-color: #9b59b6; }
+        .step-3 { background-color: #e74c3c; }
+        .step-4 { background-color: #f39c12; }
+        .step-5 { background-color: #2ecc71; }
+        .step-6 { background-color: #1abc9c; }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        textarea, select, input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .ai-button {
+            background-color: #9b59b6;
+        }
+        
+        .ai-button:hover {
+            background-color: #8e44ad;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .emotion-source {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+        }
+        
+        .ai-analysis {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f0e6f6;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+        
+        .summary-container {
+            margin-top: 30px;
+        }
+        
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            background-color: #f2f2f2;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .emotion-patterns {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 2s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background-color: #e0e0e0;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .ai-settings-box {
+            margin-top: 20px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f0e6f6;
+            border: 1px solid #c39bd3;
+            border-radius: 6px;
+        }
+
+        .sentiment-positive { background-color: #d4edda; color: #155724; }
+        .sentiment-negative { background-color: #f8d7da; color: #721c24; }
+        .sentiment-neutral { background-color: #e2e3e5; color: #383d41; }
+    </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── シリーズ共通デザイン（4ツール統一） ── */
+:root {
+  --series-primary: #0d7a5f;
+  --series-primary-dark: #0a5c47;
+  --series-accent: #3d6fb5;
+  --series-bg: #f4f7f5;
+  --series-card: #ffffff;
+  --series-text: #22302a;
+  --series-muted: #6b7a72;
+  --series-border: #d9e4dd;
+  --series-radius: 12px;
+}
+body {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif !important;
+  background: var(--series-bg) !important;
+  color: var(--series-text);
+}
+button, input, select, textarea { font-family: inherit !important; }
+button { border-radius: 8px; }
+input, select, textarea { border: 1px solid var(--series-border); border-radius: 8px; }
+.card, .container { border-radius: var(--series-radius); }
+h1, h2, h3 { color: var(--series-primary-dark); }
+.series-header {
+  position: sticky; top: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  background: var(--series-card);
+  border-bottom: 3px solid var(--series-accent);
+  box-shadow: 0 1px 4px rgba(34,48,42,.08);
+  padding: 8px 14px;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+.series-brand { font-weight: 700; color: var(--series-primary-dark); font-size: 1rem; white-space: nowrap; text-decoration: none; }
+a.series-brand:hover { text-decoration: underline; }
+button:disabled { opacity: .55; cursor: wait; }
+@media print {
+  body { background: #fff !important; padding: 0 !important; }
+  body > * { display: none !important; }
+  body > #summary-container { display: block !important; box-shadow: none; margin: 0; padding: 0; }
+  #summary-container button, #summary-container #final-check-result, #summary-container #summary-action-status { display: none !important; }
+}
+.series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.series-nav-link {
+  text-decoration: none; color: var(--series-primary-dark);
+  border: 1px solid var(--series-border); border-radius: 999px;
+  padding: 4px 12px; font-size: .85rem; font-weight: 500; background: #fff;
+}
+.series-nav-link:hover { border-color: var(--series-accent); }
+.series-nav-link.active { background: var(--series-accent); border-color: var(--series-accent); color: #fff; font-weight: 700; }
+</style>
+
+<style>
+/* iPhone表示修正: 横はみ出し・APIキー欄の重なり防止 */
+html,body{max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+input,select,textarea{max-width:100%;min-width:0}
+h1{overflow-wrap:anywhere}
+.series-header{flex-wrap:wrap}
+.series-brand{white-space:normal}
+.ai-settings-bar{padding-left:16px;padding-right:16px}
+.ai-key-wrap{flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.ai-key-input{flex:1 1 160px;min-width:0;width:auto}
+.ai-key-toggle,.ai-test-btn{flex-shrink:0}
+.app-header{padding-left:16px;padding-right:16px}
+.api-box{flex-wrap:wrap;max-width:100%}
+.api-box input{flex:1 1 160px;min-width:0;width:auto}
+.api-box button{flex-shrink:0}
+.api-key-group input{width:100%;padding-right:44px}
+#api-key{width:100%}
+#apiKeyInput{max-width:100%}
+@media (max-width:480px){
+  .ai-settings-bar{gap:8px}
+  .ai-select{max-width:100%;white-space:normal}
+  .app-header h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="series-header"><a class="series-brand" href="https://kangobansou.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link" href="https://kangobansou.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://kangobansou.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://kangobansou.github.io/kanrenzu/">関連図</a><a class="series-nav-link active" href="https://kangobansou.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://kangobansou.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://kangobansou.github.io/">🏠 ハブ</a></nav></header>
+
+    <h1>まとめ - ギブスのリフレクション振り返り支援</h1>
+    
+    <div class="container">
+        <h2>ギブスのリフレクションサイクルとは</h2>
+        <p>ギブスのリフレクションサイクルは、経験から学ぶための構造化された方法で、6つのステップで構成されています：</p>
+        
+        <div class="cycle-diagram">
+            <div class="cycle-step step-1" onclick="showStepInfo(1)">1. 説明<br>(Description)</div>
+            <div class="cycle-step step-2" onclick="showStepInfo(2)">2. 感情<br>(Feelings)</div>
+            <div class="cycle-step step-3" onclick="showStepInfo(3)">3. 評価<br>(Evaluation)</div>
+            <div class="cycle-step step-4" onclick="showStepInfo(4)">4. 分析<br>(Analysis)</div>
+            <div class="cycle-step step-5" onclick="showStepInfo(5)">5. 結論<br>(Conclusion)</div>
+            <div class="cycle-step step-6" onclick="showStepInfo(6)">6. 行動計画<br>(Action Plan)</div>
+        </div>
+        
+        <div id="stepInfo" class="hidden">
+            <h3 id="stepTitle"></h3>
+            <p id="stepDescription"></p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>振り返り入力</h2>
+        <p>このツールは、ギブスのリフレクションサイクルに沿って振り返りを進める支援ツールです。AIはあなたの代わりに解釈や文章を書かず、問いと観点を返します。考えるのはあなた自身です。AIの出力は、考える順番を示す参考例です。丸写しせず、自分の言葉で書き直してください。根拠が自分の観察と合っているか、必ず確かめてください。</p>
+        
+        <div class="tab-container">
+            <button class="tab active" onclick="openTab(event, 'input-tab')">入力</button>
+            <button class="tab" onclick="openTab(event, 'history-tab')">履歴</button>
+            <button class="tab" onclick="openTab(event, 'patterns-tab')">感情の集計</button>
+        </div>
+        
+        <div id="input-tab" class="tab-content active">
+            <div role="alert" style="margin:0 0 12px;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。<br>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など、組み合わせで特定できる情報。<br>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</div>
+            <div id="prev-plan-box" class="hidden" style="background:#fdf6ec;border:1px solid #e8d5ae;border-radius:8px;padding:12px;margin-bottom:14px;">
+                <strong>🔁 前回の行動計画（サイクルを回す）</strong>
+                <p id="prev-plan-text" style="white-space:pre-wrap;margin:8px 0;"></p>
+                <label for="followup">0. 前回の行動計画の実施結果 ― 実施してみて、どうでしたか？（今回のリフレクションの出発点になります）</label>
+                <textarea id="followup" rows="3" placeholder="計画を実行できたか、実行して何が起きたか、できなかった場合はその理由を書いてください"></textarea>
+            </div>
+            <div style="margin-bottom:12px;">
+                <button type="button" onclick="importFromNurseTecho()" style="background:#5b8c5a;color:#fff;">📔 ナース手帖の記録から材料を取り込む</button>
+                <span style="font-size:.8rem;color:#888;">実習記録（SOAP・学び・課題）を「状況」に取り込みます（同じブラウザの場合）</span>
+            </div>
+            <div class="form-group">
+                <label for="situation">1. 状況の説明（Description）：</label>
+                <textarea id="situation" rows="4" placeholder="あなたが経験した状況を詳しく説明してください"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="emotions">2. 感情（Feelings）― 感じた感情：</label>
+                <textarea id="emotions" rows="4" placeholder="その状況で感じた感情をすべて書き出してください（例：怒り、悲しみ、喜び、不安など）"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="primary-emotion">2. 感情 ― 主な感情を選択：</label>
+                <select id="primary-emotion">
+                    <option value="">-- 選択してください --</option>
+                    <option value="怒り">怒り</option>
+                    <option value="恐怖">恐怖</option>
+                    <option value="悲しみ">悲しみ</option>
+                    <option value="喜び">喜び</option>
+                    <option value="不安">不安</option>
+                    <option value="失望">失望</option>
+                    <option value="恥">恥</option>
+                    <option value="嫉妬">嫉妬</option>
+                    <option value="罪悪感">罪悪感</option>
+                    <option value="その他">その他</option>
+                </select>
+            </div>
+            
+            <div id="other-emotion-container" class="form-group hidden">
+                <label for="other-emotion">その他の感情を記入：</label>
+                <input type="text" id="other-emotion" placeholder="感情を入力してください">
+            </div>
+            
+            <div class="form-group">
+                <label for="intensity">2. 感情 ― 感情の強さ (1-10)：</label>
+                <input type="range" id="intensity" min="1" max="10" value="5">
+                <span id="intensity-value">5</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="body-response">身体的な反応：</label>
+                <textarea id="body-response" rows="2" placeholder="身体にどのような反応がありましたか？（例：心拍数上昇、手の震え、涙など）"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="triggers">トリガーとなった要因：</label>
+                <textarea id="triggers" rows="3" placeholder="その感情を引き起こした具体的な要因は何だと思いますか？"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="past-experiences">類似した過去の経験：</label>
+                <textarea id="past-experiences" rows="3" placeholder="似たような感情を経験した過去の出来事はありますか？"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="values">触れられた価値観や信念：</label>
+                <textarea id="values" rows="3" placeholder="この感情は、あなたのどのような価値観や信念に関連していますか？"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="self-talk">内部対話：</label>
+                <textarea id="self-talk" rows="3" placeholder="その状況でのあなたの心の中での対話や考えを書いてください"></textarea>
+            </div>
+            
+            <!-- AI設定 -->
+            <div class="ai-settings-box">
+                <h4 style="margin:0 0 10px;">🤖 AI設定</h4>
+                <div class="form-group">
+                    <label>使用するAI：</label>
+                    <div>Gemini 3.5 Flash-Lite（無料枠）</div>
+                </div>
+                <div id="api-key-group" class="form-group">
+                    <label for="api-key" id="api-key-label">Gemini APIキー：</label>
+                    <input type="password" id="api-key" placeholder="APIキー（Google AI Studio）">
+                    <small id="api-key-hint" style="color:#666;display:block;margin-top:4px;">Google AI Studio（aistudio.google.com）で無料取得できます。</small>
+                </div>
+            </div>
+
+            <button id="analyze-btn" onclick="analyzeEmotions()">基本の問いを見る（AIなし）</button>
+            <button id="ai-analyze-btn" class="ai-button" onclick="aiAnalyzeEmotions()">🤝 AIに問いをもらう（書き直しはしません）</button>
+        </div>
+        
+        <div id="history-tab" class="tab-content">
+            <h3>過去の分析履歴</h3>
+            <p>過去に保存した振り返りの履歴が表示されます。</p>
+            <div id="history-list">
+                <p>まだ履歴がありません。</p>
+            </div>
+        </div>
+        
+        <div id="patterns-tab" class="tab-content">
+            <h3>感情の件数集計</h3>
+            <p>保存した記録の「主な感情」を件数集計して棒グラフに表示します（AIは使っていません。解釈はご自身でどうぞ）。</p>
+            <button onclick="analyzeEmotionPatterns()">集計を実行</button>
+            <div id="patterns-result" class="emotion-patterns hidden">
+                <p>十分なデータが集まると、感情の件数集計が表示されます。</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="emotions-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div id="results-container" class="container">
+        <h2>評価・分析・結論・行動計画</h2>
+        <p style="font-size:.85rem;color:#666;">基本の問い・AIの問いを使うかどうかに関わらず、ここから直接書けます。</p>
+        
+        <div id="analysis-loading" class="hidden">
+            <p>AIが問いを作成中...</p>
+            <div class="loader"></div>
+        </div>
+        
+        <div class="emotion-source hidden" id="emotion-source-box">
+            <h3>基本の問い（解釈や完成文ではありません）</h3>
+            <div id="emotion-analysis-result"></div>
+        </div>
+        
+        <div id="ai-analysis-container" class="ai-analysis hidden">
+            <h3>AIからの問いと観点（解釈や完成文ではありません）</h3>
+            <div id="ai-analysis-result"></div>
+            
+            <div class="sentiment-analysis">
+                <h4>感情の向きを考える問い</h4>
+                <div id="sentiment-result"></div>
+            </div>
+            
+            <div class="emotion-keywords">
+                <h4>言葉に注目する観点</h4>
+                <div id="keywords-result"></div>
+            </div>
+            
+            <div class="cognitive-patterns">
+                <h4>考え方のクセに気づく問い</h4>
+                <div id="cognitive-result"></div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="evaluation-good">3. 評価 ― 良かった点：</label>
+            <textarea id="evaluation-good" rows="3" placeholder="うまくいったこと、患者さんにとって良かったこと、自分の行動で良かった点を書いてください"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="evaluation-bad">3. 評価 ― 悪かった点・うまくいかなかった点：</label>
+            <textarea id="evaluation-bad" rows="3" placeholder="うまくいかなかったこと、後悔していること、患者さんに影響したかもしれない点を書いてください"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="analysis-factors">4. 分析 ― なぜそうなったのか（要因）：</label>
+            <textarea id="analysis-factors" rows="3" placeholder="知識不足、経験不足、コミュニケーション、環境、タイミングなど、要因を分けて考えてください"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="analysis-alternative">4. 分析 ― 他の解釈・別の行動の可能性：</label>
+            <textarea id="analysis-alternative" rows="3" placeholder="患者さんや指導者の視点ではどう見えたか。他の解釈や、別の行動を取っていたらどうなったかを書いてください"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="analysis-theory">4. 分析 ― 知識・理論・記録データと結ぶと：</label>
+            <textarea id="analysis-theory" rows="3" placeholder="学んだ知識や理論、実習記録（SOAP）やアセスメントのデータと結びつけると、どう説明できますか？"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="reflection">4. 分析 ― まとめ（振り返り）：</label>
+            <textarea id="reflection" rows="4" placeholder="評価と分析を踏まえて、なぜそうなったと言えるか、自分の考えをまとめてください"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="learning">5. 結論・学び（Conclusion）：</label>
+            <textarea id="learning" rows="4" placeholder="この感情と向き合うことで、どのような学びがありましたか？"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="future-response">6. 行動計画（Action Plan）― 将来の同様の状況での対応：</label>
+            <textarea id="future-response" rows="4" placeholder="同様の状況が将来発生した場合、どのように対応したいですか？"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="action-when">6. 行動計画 ― いつ・どんな場面で：</label>
+            <textarea id="action-when" rows="2" placeholder="例：次に訪室してケアを行う前に／申し送りを聞いた直後に"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="action-how">6. 行動計画 ― 具体的に何をするか：</label>
+            <textarea id="action-how" rows="2" placeholder="例：ケアの前に声かけの内容をメモし、指導者に確認してから実施する"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="action-sign">6. 行動計画 ― うまくいったと言えるサイン：</label>
+            <textarea id="action-sign" rows="2" placeholder="例：患者さんが不安を言葉で表してくれる／自分が落ち着いて説明できる"></textarea>
+        </div>
+        
+        <div style="background:#f7f9f7;border:1px solid #cfdccf;border-radius:8px;padding:12px;margin:14px 0;">
+            <strong>✅ 保存前セルフチェック</strong> <span id="rf-check-progress" style="color:#5b8c5a;font-weight:bold;"></span>
+            <div id="rf-checks" style="margin-top:8px;">
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 事実（状況）と自分の解釈を分けて書けた</label>
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 良かった点と悪かった点の両方を書いた</label>
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 「なぜそうなったか」の要因を考えた</label>
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 他の解釈や、別の行動の可能性を検討した</label>
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 学びが自分の言葉で書けている（AIの分析のコピーではない）</label>
+                <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 行動計画に「いつ・何を・どうやって」が入っている</label>
+            </div>
+        </div>
+        <button id="ai-coach-btn" onclick="aiCoach()" class="ai-button">🤝 AIコーチに問いをもらう</button>
+        <div id="coach-result" class="hidden" style="background:#eef4fb;border:1px solid #b9cfe8;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;"></div>
+
+        <div style="margin-top:14px;">
+            <button onclick="startDialogue()" style="background:#0288d1;color:#fff;">💬 対話モードで進める</button>
+            <span style="font-size:.8rem;color:#888;">コーチの質問に答えていくと、評価・分析・学び・行動計画が下の欄に自動で入ります</span>
+        </div>
+        <div id="dlg-panel" class="hidden" style="border:1px solid #b9cfe8;border-radius:10px;margin-top:10px;overflow:hidden;">
+            <div style="background:#eef4fb;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;">
+                <strong>💬 リフレクション対話</strong><span id="dlg-progress" style="font-size:.85rem;color:#555;"></span>
+            </div>
+            <div id="dlg-log" style="max-height:380px;overflow-y:auto;padding:12px;background:#fcfcfc;"></div>
+            <div style="display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e0e0e0;">
+                <textarea id="dlg-input" rows="2" style="flex:1;" placeholder="ここに答えを書いてください"></textarea>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <button id="dlg-send-btn" onclick="sendDialogue()" style="background:#0288d1;color:#fff;">送信</button>
+                    <button onclick="skipDialogue()" style="background:#eee;">スキップ</button>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="generateSummary()">サマリーを生成する</button>
+        <button onclick="saveAnalysis()">記録を保存する</button>
+    </div>
+    
+    <div id="summary-container" class="container summary-container hidden">
+        <h2>リフレクションサマリー</h2>
+        <div id="summary-content"></div>
+        <button onclick="printSummary()">印刷する（サマリーのみ）</button>
+        <button onclick="saveToPDF()">PDFに保存</button>
+        <button onclick="shareSummary()">📤 共有・保存する</button>
+        <button onclick="copySummary()">📋 サマリーをコピー</button>
+        <button id="ai-final-check-btn" onclick="aiFinalCheck()" class="ai-button">🔍 AI最終チェック（書き直しはしません）</button>
+        <p id="summary-action-status" aria-live="polite" style="font-size:.85rem;color:#555;min-height:1.2em;"></p>
+        <div id="final-check-result" class="hidden" style="background:#fff8ec;border:1px solid #e8d5ae;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;text-align:left;"></div>
+    </div>
+    
+    <script>
+        function escHtmlMT(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+        function isValidGeminiKeyMT(v){return /^(AIza|AQ\.)[0-9A-Za-z_.-]{20,}$/.test(String(v||'').trim());}
+        // 保存されたデータを格納する配列
+        let savedAnalyses = [];
+        
+        // ページ読み込み時の処理
+        window.onload = function() {
+            // ローカルストレージからデータを取得
+            try {
+                const savedData = localStorage.getItem('emotionAnalyses');
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    savedAnalyses = Array.isArray(parsed) ? parsed : [];
+                }
+            } catch(e) { savedAnalyses = []; alert('保存履歴データが破損していたため、履歴を読み込めませんでした。'); }
+            updateHistoryList();
+            
+            // 感情の強さの表示を更新
+            document.getElementById('intensity').addEventListener('input', function() {
+                document.getElementById('intensity-value').textContent = this.value;
+            });
+            
+            // その他の感情が選択された場合の処理
+            document.getElementById('primary-emotion').addEventListener('change', function() {
+                const otherContainer = document.getElementById('other-emotion-container');
+                if (this.value === 'その他') {
+                    otherContainer.classList.remove('hidden');
+                } else {
+                    otherContainer.classList.add('hidden');
+                }
+            });
+        };
+        
+        // タブ切り替え関数
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        // ステップ情報を表示する関数
+        function showStepInfo(step) {
+            const stepInfo = document.getElementById('stepInfo');
+            const stepTitle = document.getElementById('stepTitle');
+            const stepDescription = document.getElementById('stepDescription');
+            
+            stepInfo.classList.remove('hidden');
+            
+            const steps = {
+                1: {
+                    title: "1. 説明 (Description)",
+                    description: "何が起こったのかを客観的に説明します。状況、場所、関係者、行動などの事実を記述します。"
+                },
+                2: {
+                    title: "2. 感情 (Feelings)",
+                    description: "その状況でどのような感情を抱いたかを認識します。怒り、喜び、不安、悲しみなど、感情に名前をつけて表現します。"
+                },
+                3: {
+                    title: "3. 評価 (Evaluation)",
+                    description: "その経験の良かった点と悪かった点を評価します。主観的な判断を含めて構いません。"
+                },
+                4: {
+                    title: "4. 分析 (Analysis)",
+                    description: "なぜ物事がそのように展開したのかを分析します。状況の意味を探り、要因や影響を考察します。"
+                },
+                5: {
+                    title: "5. 結論 (Conclusion)",
+                    description: "その経験から学んだことや気づきをまとめます。別の行動を取れたかどうかも検討します。"
+                },
+                6: {
+                    title: "6. 行動計画 (Action Plan)",
+                    description: "将来似たような状況に遭遇した場合、どのように行動するかの計画を立てます。学びを次に活かすための具体的なステップを考えます。"
+                }
+            };
+            
+            stepTitle.textContent = steps[step].title;
+            stepDescription.textContent = steps[step].description;
+        }
+        
+        // 基本的な感情分析を実行する関数
+        function analyzeEmotions() {
+            const situation = document.getElementById('situation').value;
+            const emotions = document.getElementById('emotions').value;
+            let primaryEmotion = document.getElementById('primary-emotion').value;
+            const intensity = document.getElementById('intensity').value;
+            const bodyResponse = document.getElementById('body-response').value;
+            const triggers = document.getElementById('triggers').value;
+            const pastExperiences = document.getElementById('past-experiences').value;
+            const values = document.getElementById('values').value;
+            const selfTalk = document.getElementById('self-talk').value;
+            
+            // バリデーション
+            if (!situation || !emotions || !primaryEmotion) {
+                alert('状況、感情、主な感情は必須入力項目です。');
+                return;
+            }
+            
+            // その他の感情が選択された場合
+            if (primaryEmotion === 'その他') {
+                const otherEmotion = document.getElementById('other-emotion').value;
+                if (!otherEmotion) {
+                    alert('その他の感情を入力してください。');
+                    return;
+                }
+                primaryEmotion = otherEmotion;
+            }
+            
+            // 分析結果を生成
+            const analysisResult = generateAnalysis(
+                situation, emotions, primaryEmotion, intensity, 
+                bodyResponse, triggers, pastExperiences, values, selfTalk
+            );
+            
+            // 結果を表示
+            document.getElementById('emotion-source-box').classList.remove('hidden');
+            document.getElementById('emotion-analysis-result').innerHTML = analysisResult;
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('ai-analysis-container').classList.add('hidden');
+            
+            // 結果までスクロール
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 基本の問いを生成する関数（解釈の断定ではなく、問い形式で返す）
+        function generateAnalysis(situation, emotions, primaryEmotion, intensity,
+                                bodyResponse, triggers, pastExperiences, values, selfTalk) {
+            let analysis = '';
+            const emotionQuestions = {
+                '怒り': '怒りは、不公平・侵害・期待が満たされないと感じたときに生じることがあります。今回の場面では、どの期待や境界線が守られなかったと感じましたか？',
+                '恐怖': '恐怖は、危険や脅威を感じたときの自然な反応です。今回、何を一番おそれていたと思いますか？そのおそれは、実際の状況と比べてどうでしたか？',
+                '悲しみ': '悲しみは、喪失や失望のときに感じることがあります。今回、何を失った・何が実現しなかったと感じていますか？',
+                '喜び': '喜びは、目標の達成や期待を超えた結果のときに感じることがあります。今回の何が、自分の価値観や信念を肯定してくれたと思いますか？',
+                '不安': '不安は、将来の不確実さやコントロールできない状況で生じることがあります。今回、コントロールできないと感じたのはどの部分でしたか？逆に、自分の力で変えられた部分はありますか？',
+                '失望': '失望は、期待と現実のギャップから生じます。今回、自分や相手にどんな期待を持っていましたか？その期待は現実的でしたか？',
+                '恥': '恥は、自分の行動が規範や理想に合わないと感じたときに生じます。今回、誰の目・どんな理想と比べて、そう感じましたか？',
+                '嫉妬': '嫉妬は、他者が持つものを羨むときに生じます。今回、相手の何がうらやましかったですか？それは自分が本当に欲しいものですか？',
+                '罪悪感': '罪悪感は、自分の行動が価値観に反したと感じたときに生じます。今回、どの行動が、自分のどんな基準に反したと感じていますか？'
+            };
+            analysis += `<p>主な感情は<strong>${escHtmlMT(primaryEmotion)}</strong>（強さ：${escHtmlMT(intensity)}/10）と記録しました。その強さになった理由として、思い当たることは何ですか？強さが変わった瞬間はありましたか？</p>`;
+            if (emotionQuestions[primaryEmotion]) {
+                analysis += `<p>${emotionQuestions[primaryEmotion]}</p>`;
+            }
+            if (bodyResponse) {
+                analysis += `<p><strong>身体的反応について：</strong>「${escHtmlMT(bodyResponse)}」という反応は、感情の強さとどう関係していそうですか？いつ強まり、いつ弱まりましたか？</p>`;
+            }
+            if (triggers) {
+                analysis += `<p><strong>感情のきっかけについて：</strong>「${escHtmlMT(triggers)}」がきっかけだと考えた根拠は何ですか？ほかに影響した要因（疲れ・環境・相手の言動など）はありませんでしたか？</p>`;
+            }
+            if (pastExperiences) {
+                analysis += `<p><strong>過去の経験について：</strong>「${escHtmlMT(pastExperiences)}」という過去の経験と今回では、何が同じで何が違いましたか？過去の経験が今回の受け取り方に影響していたとしたら、どの部分ですか？</p>`;
+            }
+            if (values) {
+                analysis += `<p><strong>価値観や信念について：</strong>「${escHtmlMT(values)}」という価値観は、今回の場面でどのように触れられましたか？その価値観を大切にしながら、別の行動は取れましたか？</p>`;
+            }
+            if (selfTalk) {
+                analysis += `<p><strong>内部対話について：</strong>「${escHtmlMT(selfTalk)}」という心の中の声は、感情を強めましたか、弱めましたか？その声に、別の見方から返事をするとしたら何と言えますか？</p>`;
+            }
+            analysis += `<h4>さらに考える問い</h4><ul>`;
+            if (triggers) analysis += `<li>きっかけ「${escHtmlMT(triggers)}」は、次に似た場面でも起こりそうですか？そのとき、どう備えますか？</li>`;
+            if (pastExperiences) analysis += `<li>過去の経験「${escHtmlMT(pastExperiences)}」から、今回に活かせたこと・活かせなかったことは何ですか？</li>`;
+            if (values) analysis += `<li>価値観「${escHtmlMT(values)}」を守るために、次回できる小さな工夫は何ですか？</li>`;
+            if (selfTalk) analysis += `<li>内部対話「${escHtmlMT(selfTalk)}」は、事実に基づいていましたか？事実と解釈を分けてみるとどうなりますか？</li>`;
+            analysis += `<li>この感情は、患者さんへの関わりにどんな影響を与えていましたか？</li></ul>`;
+            analysis += `<p style="font-size:.85rem;color:#666;">※これは決まった文型による問いです。答えを「3. 評価」以降の欄に、自分の言葉で書いてみてください。</p>`;
+            return analysis;
+        }
+
+        // Gemini API呼び出し（キーはURLではなくヘッダーで送る）
+        let aiCallInProgress = false;
+        async function callGeminiAPI(prompt, apiKey) {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 60000);
+            let response;
+            try {
+                response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+                    signal: controller.signal
+                });
+            } catch (e) {
+                if (e && e.name === 'AbortError') {
+                    throw new Error('AIの応答が60秒以内に返らなかったため中断しました。通信環境を確認して、もう一度お試しください。');
+                }
+                throw new Error('AIサービスに接続できませんでした。通信環境を確認して、もう一度お試しください。');
+            } finally {
+                clearTimeout(timer);
+            }
+            let data;
+            try {
+                data = await response.json();
+            } catch (e) {
+                throw new Error('AIサービスから読み取れない応答が返りました（応答形式の問題です。APIキーの問題とは限りません）。時間をおいて、もう一度お試しください。');
+            }
+            if (!response.ok || (data && data.error)) {
+                const st = response.status;
+                const msg = (st === 400) ? '送信内容またはAPIキーに問題があり、AIが受け付けませんでした。APIキーが正しいか確認してください。'
+                    : (st === 401 || st === 403) ? 'APIキーが無効か、このキーでは利用できない状態です。Google AI Studioでキーの状態を確認してください。'
+                    : (st === 404) ? '使用するAIモデルが見つかりませんでした。時間をおいてもう一度お試しください。続く場合は管理者に連絡してください。'
+                    : (st === 429) ? 'AIの利用制限（回数・上限）に達しました。しばらく待ってから、もう一度お試しください。'
+                    : 'AIサーバーでエラーが発生しました（コード ' + st + '）。時間をおいて、もう一度お試しください。';
+                throw new Error('AIサービスでエラーが発生しました。' + msg);
+            }
+            const candidate = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+            if (!candidate) {
+                const blocked = data && data.promptFeedback && data.promptFeedback.blockReason;
+                throw new Error(blocked
+                    ? '入力内容がAIサービスの安全基準でブロックされ、回答が返りませんでした。患者さんを特定できる情報を含めていないか確認し、表現を変えてお試しください。'
+                    : 'AIから回答が返りませんでした。時間をおいて、もう一度お試しください。');
+            }
+            if (candidate.finishReason && candidate.finishReason !== 'STOP') {
+                if (candidate.finishReason === 'MAX_TOKENS') {
+                    throw new Error('AIの回答が途中で切れました（回答の上限に達しました）。入力を短くして、もう一度お試しください。');
+                }
+                throw new Error('AIの回答が最後まで生成されませんでした（理由：' + candidate.finishReason + '）。表現を変えて、もう一度お試しください。');
+            }
+            const parts = candidate.content && Array.isArray(candidate.content.parts) ? candidate.content.parts : [];
+            const text = parts.map(part => part && typeof part.text === 'string' ? part.text : '').join('');
+            if (!text.trim()) {
+                throw new Error('AIから空の回答が返りました。時間をおいて、もう一度お試しください。');
+            }
+            return text;
+        }
+
+        // AI呼び出し（Gemini専用）。実行中はAIボタンを無効化して連打・二重実行を防ぐ
+        async function callAI(prompt) {
+            const apiKey = document.getElementById('api-key').value.trim();
+            if (!apiKey) {
+                throw new Error('APIキーを入力してください。');
+            }
+            if (aiCallInProgress) {
+                throw new Error('AIが処理中です。終わるまでお待ちください。');
+            }
+            aiCallInProgress = true;
+            const aiButtons = Array.prototype.slice.call(
+                document.querySelectorAll('#ai-analyze-btn, #ai-coach-btn, #ai-final-check-btn, #dlg-send-btn'));
+            aiButtons.forEach(btn => { btn.disabled = true; });
+            try {
+                return await callGeminiAPI(prompt, apiKey);
+            } finally {
+                aiCallInProgress = false;
+                aiButtons.forEach(btn => { btn.disabled = false; });
+            }
+        }
+
+        // AI分析
+        async function generateAIAnalysisFromAPI(situation, emotions, primaryEmotion, intensity, bodyResponse, triggers, pastExperiences, values, selfTalk) {
+            const prompt = `あなたは看護学生のリフレクションを支援するコーチです。学生の代わりに解釈したり、振り返りの文章を書いたり、心理的メカニズムを断定したりしないでください。返すのは「問い」と「観点」だけです。学生自身が考えて書けるよう支援してください。
+
+【状況の説明】
+${situation}
+
+【感じた感情】
+${emotions}
+
+【主な感情】${escHtmlMT(primaryEmotion)}（強さ：${escHtmlMT(intensity)}/10）
+
+【身体的反応】
+${bodyResponse || '記入なし'}
+
+【感情のトリガー】
+${triggers || '記入なし'}
+
+【類似した過去の経験】
+${pastExperiences || '記入なし'}
+
+【触れられた価値観・信念】
+${values || '記入なし'}
+
+【内部対話】
+${selfTalk || '記入なし'}
+
+以下の4つのセクションで、すべて問い・観点の形で返してください。HTMLタグは使わず、プレーンテキストで書いてください：
+
+1. mainAnalysis：感情の背景を自分で掘り下げるための問いを3つ（解釈の断定はしない）
+2. sentimentAnalysis：感情の向き（ポジティブ／ネガティブ／複合）を自分で確かめるための問いを2つ
+3. keywordsAnalysis：学生が書いた言葉の中から、注目すると深まりそうな言葉を5〜8個挙げ、それぞれ一言の問いを添える
+4. cognitiveAnalysis：考え方のクセに自分で気づくための問いを3つ（パターンの断定はしない）
+
+必ず以下のJSON形式のみで返してください（他のテキストは不要）：
+{"mainAnalysis":"...","sentimentAnalysis":"...","keywordsAnalysis":"...","cognitiveAnalysis":"..."}`
+
+            const text = await callAI(prompt);
+            const clean = text.replace(/```json|```/g, "").trim();
+            const jsonStart = clean.indexOf('{');
+            const jsonEnd = clean.lastIndexOf('}');
+            let parsed;
+            try {
+                if (jsonStart < 0 || jsonEnd <= jsonStart) throw new Error('no json object');
+                parsed = JSON.parse(clean.slice(jsonStart, jsonEnd + 1));
+            } catch (e) {
+                throw new Error('AIの回答を読み取れる形式で受け取れませんでした（応答形式の問題です。APIキーの問題とは限りません）。もう一度お試しください。');
+            }
+            if (!parsed || typeof parsed !== 'object' ||
+                !['mainAnalysis', 'sentimentAnalysis', 'keywordsAnalysis', 'cognitiveAnalysis']
+                    .some(k => typeof parsed[k] === 'string' && parsed[k].trim())) {
+                throw new Error('AIの回答に必要な項目が含まれていませんでした（応答形式の問題です。APIキーの問題とは限りません）。もう一度お試しください。');
+            }
+            return parsed;
+        }
+
+        // AI分析ボタンのハンドラ（非同期版）
+        async function aiAnalyzeEmotions() {
+            const situation = document.getElementById('situation').value;
+            const emotions = document.getElementById('emotions').value;
+            let primaryEmotion = document.getElementById('primary-emotion').value;
+            const intensity = document.getElementById('intensity').value;
+            const bodyResponse = document.getElementById('body-response').value;
+            const triggers = document.getElementById('triggers').value;
+            const pastExperiences = document.getElementById('past-experiences').value;
+            const values = document.getElementById('values').value;
+            const selfTalk = document.getElementById('self-talk').value;
+            
+            if (!situation || !emotions || !primaryEmotion) {
+                alert('状況、感情、主な感情は必須入力項目です。');
+                return;
+            }
+            if (primaryEmotion === 'その他') {
+                const otherEmotion = document.getElementById('other-emotion').value;
+                if (!otherEmotion) { alert('その他の感情を入力してください。'); return; }
+                primaryEmotion = otherEmotion;
+            }
+
+            // 基本の問い
+            const basicAnalysisResult = generateAnalysis(situation, emotions, primaryEmotion, intensity, bodyResponse, triggers, pastExperiences, values, selfTalk);
+            document.getElementById('emotion-source-box').classList.remove('hidden');
+            document.getElementById('emotion-analysis-result').innerHTML = basicAnalysisResult;
+            document.getElementById('analysis-loading').classList.remove('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('ai-analysis-container').classList.add('hidden');
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const aiResult = await generateAIAnalysisFromAPI(situation, emotions, primaryEmotion, intensity, bodyResponse, triggers, pastExperiences, values, selfTalk);
+                const setQ = (id, v) => { const el=document.getElementById(id); el.style.whiteSpace='pre-wrap'; el.textContent = String(v==null?'':v); };
+                setQ('ai-analysis-result', aiResult.mainAnalysis);
+                setQ('sentiment-result', aiResult.sentimentAnalysis);
+                setQ('keywords-result', aiResult.keywordsAnalysis);
+                setQ('cognitive-result', aiResult.cognitiveAnalysis);
+            } catch (err) {
+                document.getElementById('ai-analysis-result').innerHTML = '<p style="color:red;">AIの問い作成中にエラーが発生しました：' + escHtmlMT(err && err.message ? err.message : err) + '</p>';
+                console.error(err);
+            } finally {
+                document.getElementById('analysis-loading').classList.add('hidden');
+                document.getElementById('ai-analysis-container').classList.remove('hidden');
+            }
+        }
+
+        // サマリー生成
+        function getV(id){ const el=document.getElementById(id); return el ? el.value.trim() : ''; }
+
+        function generateSummary() {
+            const situation = getV('situation');
+            let primaryEmotion = document.getElementById('primary-emotion').value;
+            if (primaryEmotion === 'その他') primaryEmotion = document.getElementById('other-emotion').value;
+            const intensity = document.getElementById('intensity').value;
+            const now = new Date().toLocaleString('ja-JP');
+            const sec = (title, body) => body ? `<h3>${title}</h3><p>${escHtmlMT(body).replace(/\n/g,'<br>')}</p>` : '';
+
+            let summary = `<p><strong>記録日時：</strong>${now}</p>`;
+            summary += sec('0. 前回の行動計画の実施結果', getV('followup'));
+            summary += `<h3>1. 状況の説明（Description）</h3><p>${escHtmlMT(situation || '記入なし').replace(/\n/g,'<br>')}</p>`;
+            let feelings = `主な感情：<strong>${escHtmlMT(primaryEmotion)}</strong>（強さ：${escHtmlMT(intensity)}/10）`;
+            const fsub = [['感じた感情', getV('emotions')],['身体的反応', getV('body-response')],['感情のトリガー', getV('triggers')],['類似した過去の経験', getV('past-experiences')],['触れられた価値観・信念', getV('values')],['内部対話', getV('self-talk')]];
+            fsub.forEach(([k,v])=>{ if(v) feelings += `<br>${k}：${escHtmlMT(v).replace(/\n/g,'<br>')}`; });
+            summary += `<h3>2. 感情（Feelings）</h3><p>${feelings}</p>`;
+            const evalBody = [getV('evaluation-good') && '【良かった点】'+getV('evaluation-good'), getV('evaluation-bad') && '【悪かった点】'+getV('evaluation-bad')].filter(Boolean).join('\n');
+            summary += sec('3. 評価（Evaluation）', evalBody);
+            const anaBody = [getV('analysis-factors') && '【要因】'+getV('analysis-factors'), getV('analysis-alternative') && '【他の解釈・別の行動】'+getV('analysis-alternative'), getV('analysis-theory') && '【知識・理論・データとの関連】'+getV('analysis-theory'), getV('reflection') && '【まとめ】'+getV('reflection')].filter(Boolean).join('\n');
+            summary += sec('4. 分析（Analysis）', anaBody);
+            summary += sec('5. 結論・学び（Conclusion）', getV('learning'));
+            const planBody = [getV('future-response'), getV('action-when') && '【いつ・どんな場面で】'+getV('action-when'), getV('action-how') && '【具体的に何をするか】'+getV('action-how'), getV('action-sign') && '【うまくいったサイン】'+getV('action-sign')].filter(Boolean).join('\n');
+            summary += sec('6. 行動計画（Action Plan）', planBody);
+
+            document.getElementById('summary-content').innerHTML = summary;
+            document.getElementById('summary-container').classList.remove('hidden');
+            document.getElementById('summary-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 分析を保存する
+        function saveAnalysis() {
+            let primaryEmotion = document.getElementById('primary-emotion').value;
+            if (primaryEmotion === 'その他') primaryEmotion = document.getElementById('other-emotion').value;
+            const now = new Date();
+            const analysis = {
+                id: Date.now(),
+                date: now.toLocaleString('ja-JP'),
+                situation: getV('situation'),
+                emotion: primaryEmotion,
+                intensity: document.getElementById('intensity').value,
+                emotionsText: getV('emotions'),
+                bodyResponse: getV('body-response'),
+                triggers: getV('triggers'),
+                pastExperiences: getV('past-experiences'),
+                values: getV('values'),
+                selfTalk: getV('self-talk'),
+                evaluationGood: getV('evaluation-good'),
+                evaluationBad: getV('evaluation-bad'),
+                analysisFactors: getV('analysis-factors'),
+                analysisAlternative: getV('analysis-alternative'),
+                analysisTheory: getV('analysis-theory'),
+                reflection: getV('reflection'),
+                learning: getV('learning'),
+                futureResponse: getV('future-response'),
+                actionWhen: getV('action-when'),
+                actionHow: getV('action-how'),
+                actionSign: getV('action-sign'),
+                followup: getV('followup')
+            };
+            savedAnalyses.push(analysis);
+            try { localStorage.setItem('emotionAnalyses', JSON.stringify(savedAnalyses)); }
+            catch(e) { savedAnalyses.pop(); alert('保存に失敗しました: ' + (e && e.message ? e.message : e)); return; }
+            updateHistoryList();
+            alert('記録が保存されました。行動計画は次回このツールの冒頭に表示されます。');
+        }
+
+        // 履歴リストを更新する
+        function updateHistoryList() {
+            const historyList = document.getElementById('history-list');
+            if (savedAnalyses.length === 0) {
+                historyList.innerHTML = '<p>まだ履歴がありません。</p>';
+                return;
+            }
+            let html = '<div style="margin-bottom:8px;"><button type="button" onclick="deleteAllHistory()" style="background:none;border:1px solid #b53020;color:#b53020;border-radius:6px;padding:6px 12px;cursor:pointer;">🗑 保存履歴をすべて削除</button></div>';
+            html += '<table><tr><th>日時</th><th>主な感情</th><th>強さ</th><th>状況（抜粋）</th><th>削除</th></tr>';
+            [...savedAnalyses].reverse().forEach(a => {
+                html += `<tr><td>${escHtmlMT(a.date)}</td><td>${escHtmlMT(a.emotion)}</td><td>${escHtmlMT(a.intensity)}/10</td><td>${escHtmlMT((a.situation || '').substring(0, 50))}...</td><td><button type="button" onclick="deleteHistoryItem(${Number(a.id)||0})" style="background:none;border:1px solid #b53020;color:#b53020;border-radius:6px;padding:4px 10px;cursor:pointer;">削除</button></td></tr>`;
+            });
+            html += '</table>';
+            historyList.innerHTML = html;
+        }
+
+        function deleteHistoryItem(id) {
+            if (!confirm('この履歴を削除しますか？')) return;
+            savedAnalyses = savedAnalyses.filter(a => Number(a.id) !== Number(id));
+            try { localStorage.setItem('emotionAnalyses', JSON.stringify(savedAnalyses)); }
+            catch(e) { alert('削除の保存に失敗しました: ' + (e && e.message ? e.message : e)); return; }
+            updateHistoryList();
+        }
+        function deleteAllHistory() {
+            if (!confirm('保存履歴をすべて削除しますか？この操作は取り消せません。')) return;
+            savedAnalyses = [];
+            try { localStorage.removeItem('emotionAnalyses'); localStorage.removeItem('matome_autosave'); }
+            catch(e) { alert('削除に失敗しました: ' + (e && e.message ? e.message : e)); return; }
+            updateHistoryList();
+            alert('保存履歴と自動保存を削除しました。');
+        }
+        // 感情の件数集計（AI不使用）と棒グラフ描画
+        function drawEmotionChart(emotionCount) {
+            const canvas = document.getElementById('emotions-chart');
+            if (!canvas || !canvas.getContext) return;
+            const entries = Object.entries(emotionCount).sort((a, b) => b[1] - a[1]);
+            const cssWidth = (canvas.parentElement && canvas.parentElement.clientWidth) || 600;
+            const cssHeight = 300;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+            canvas.style.width = cssWidth + 'px';
+            canvas.style.height = cssHeight + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssWidth, cssHeight);
+            if (!entries.length) return;
+            const maxCount = Math.max.apply(null, entries.map(e => e[1]));
+            const top = 28, bottom = 44, left = 12, right = 12;
+            const chartH = cssHeight - top - bottom;
+            const slotW = (cssWidth - left - right) / entries.length;
+            const barW = Math.min(64, slotW * 0.6);
+            ctx.strokeStyle = '#b9c4bd';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(left, top + chartH);
+            ctx.lineTo(cssWidth - right, top + chartH);
+            ctx.stroke();
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            entries.forEach(([emotion, count], i) => {
+                const barH = maxCount > 0 ? (count / maxCount) * chartH : 0;
+                const x = left + slotW * i + (slotW - barW) / 2;
+                const y = top + chartH - barH;
+                ctx.fillStyle = '#3d6fb5';
+                ctx.fillRect(x, y, barW, barH);
+                ctx.fillStyle = '#22302a';
+                ctx.fillText(count + '回', x + barW / 2, y - 6);
+                const label = String(emotion).length > 6 ? String(emotion).slice(0, 6) + '…' : String(emotion);
+                ctx.fillText(label, x + barW / 2, top + chartH + 20);
+            });
+        }
+
+        function analyzeEmotionPatterns() {
+            const result = document.getElementById('patterns-result');
+            if (savedAnalyses.length < 2) {
+                result.innerHTML = '<p>件数集計には2件以上の記録が必要です。</p>';
+                result.classList.remove('hidden');
+                drawEmotionChart({});
+                return;
+            }
+            const emotionCount = {};
+            savedAnalyses.forEach(a => {
+                const key = a.emotion || '（未記録）';
+                emotionCount[key] = (emotionCount[key] || 0) + 1;
+            });
+            const topEmotion = Object.entries(emotionCount).sort((a, b) => b[1] - a[1])[0];
+            let html = `<p>合計 <strong>${savedAnalyses.length}件</strong> の記録を集計しました（AIによる分析ではなく、件数の集計です）。</p>`;
+            html += `<p>最も多く記録された感情：<strong>${escHtmlMT(topEmotion[0])}（${topEmotion[1]}回）</strong></p>`;
+            html += '<p>感情の内訳：';
+            Object.entries(emotionCount).sort((a, b) => b[1] - a[1]).forEach(([e, c]) => {
+                html += `<span class="badge">${escHtmlMT(e)}：${c}回</span>`;
+            });
+            html += '</p>';
+            html += '<p>この集計から何が見えますか？多く記録された感情は、どんな場面で起きていましたか？</p>';
+            result.innerHTML = html;
+            result.classList.remove('hidden');
+            drawEmotionChart(emotionCount);
+        }
+
+        // 印刷（サマリーのみ。印刷CSSで他要素を隠す）
+        function ensureSummary() {
+            if (!document.getElementById('summary-content').innerHTML.trim()) generateSummary();
+        }
+        function printSummary() { ensureSummary(); window.print(); }
+        window.addEventListener('beforeprint', ensureSummary);
+
+        // PDFに保存
+        function saveToPDF() {
+            ensureSummary();
+            alert('印刷ダイアログで「PDFとして保存」を選択してください。');
+            window.print();
+        }
+
+        // サマリーのプレーンテキスト（共有・コピー・保存用）
+        function buildSummaryText() {
+            let primaryEmotion = document.getElementById('primary-emotion').value;
+            if (primaryEmotion === 'その他') primaryEmotion = document.getElementById('other-emotion').value;
+            const intensity = document.getElementById('intensity').value;
+            const lines = ['リフレクションサマリー', '記録日時：' + new Date().toLocaleString('ja-JP'), ''];
+            const sec = (title, body) => { if (body) lines.push(title, body, '');};
+            sec('0. 前回の行動計画の実施結果', getV('followup'));
+            sec('1. 状況の説明（Description）', getV('situation') || '記入なし');
+            const feelings = ['主な感情：' + primaryEmotion + '（強さ：' + intensity + '/10）'];
+            [['感じた感情', getV('emotions')], ['身体的反応', getV('body-response')], ['感情のトリガー', getV('triggers')],
+                ['類似した過去の経験', getV('past-experiences')], ['触れられた価値観・信念', getV('values')], ['内部対話', getV('self-talk')]]
+            .forEach(([k, v]) => { if (v) feelings.push(k + '：' + v);});
+            sec('2. 感情（Feelings）', feelings.join('\n'));
+            sec('3. 評価（Evaluation）',
+                [getV('evaluation-good') && '【良かった点】' + getV('evaluation-good'),
+                    getV('evaluation-bad') && '【悪かった点】' + getV('evaluation-bad')].filter(Boolean).join('\n'));
+            sec('4. 分析（Analysis）',
+                [getV('analysis-factors') && '【要因】' + getV('analysis-factors'),
+                    getV('analysis-alternative') && '【他の解釈・別の行動】' + getV('analysis-alternative'),
+                    getV('analysis-theory') && '【知識・理論・データとの関連】' + getV('analysis-theory'),
+                    getV('reflection') && '【まとめ】' + getV('reflection')].filter(Boolean).join('\n'));
+            sec('5. 結論・学び（Conclusion）', getV('learning'));
+            sec('6. 行動計画（Action Plan）',
+                [getV('future-response'),
+                    getV('action-when') && '【いつ・どんな場面で】' + getV('action-when'),
+                    getV('action-how') && '【具体的に何をするか】' + getV('action-how'),
+                    getV('action-sign') && '【うまくいったサイン】' + getV('action-sign')].filter(Boolean).join('\n'));
+            return lines.join('\n').trim() + '\n';
+        }
+
+        function setSummaryStatus(msg) {
+            const el = document.getElementById('summary-action-status');
+            if (el) el.textContent = msg;
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy');} catch (e) { ok = false;}
+            document.body.removeChild(ta);
+            if (!ok) throw new Error('copy failed');
+        }
+
+        async function copySummary() {
+            ensureSummary();
+            try {
+                await copyTextToClipboard(buildSummaryText());
+                setSummaryStatus('✅ サマリーをクリップボードにコピーしました。');
+            } catch (e) {
+                setSummaryStatus('⚠️ コピーできませんでした。「共有・保存する」からファイル保存をお試しください。');
+            }
+        }
+
+        function downloadSummaryText(text) {
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'リフレクションサマリー.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // 共有シート優先（iPhone）、次にクリップボード、最後にダウンロード。失敗時は成功表示しない
+        async function shareSummary() {
+            ensureSummary();
+            const text = buildSummaryText();
+            const title = 'リフレクションサマリー';
+            try {
+                let file = null;
+                try { file = new File([text], 'リフレクションサマリー.txt', { type: 'text/plain'});} catch (e) { file = null;}
+                if (file && navigator.canShare && navigator.canShare({ files: [file]})) {
+                    await navigator.share({ title: title, text: text, files: [file]});
+                    setSummaryStatus('✅ 共有が完了しました。');
+                    return;
+                }
+                if (navigator.share) {
+                    await navigator.share({ title: title, text: text});
+                    setSummaryStatus('✅ 共有が完了しました。');
+                    return;
+                }
+                await copyTextToClipboard(text);
+                setSummaryStatus('✅ 共有機能がないため、サマリーをクリップボードにコピーしました。');
+            } catch (e) {
+                if (e && e.name === 'AbortError') {
+                    setSummaryStatus('共有をキャンセルしました。');
+                    return;
+                }
+                try {
+                    downloadSummaryText(text);
+                    setSummaryStatus('⚠️ 共有・コピーができなかったため、テキストファイルをダウンロードしました。');
+                } catch (e2) {
+                    setSummaryStatus('⚠️ 共有・保存に失敗しました。印刷またはコピーをお試しください。');
+                }
+            }
+        }
+    </script>
+
+    <script>
+    // ── 追加機能：キー共通化／前回計画／ナース手帖取り込み／AIコーチ／チェック進捗 ──
+    window.addEventListener('load', function(){
+        // APIキー共通化（他ツールと gemini_api_key を共有）
+        try {
+            const keyEl = document.getElementById('api-key');
+            const shared = localStorage.getItem('gemini_api_key');
+            if (shared && keyEl && !keyEl.value && isValidGeminiKeyMT(shared)) keyEl.value = shared;
+            if (keyEl) keyEl.addEventListener('input', function(){
+                // 空欄・入力途中では共有キーを消さない／伝播しない
+                const v = keyEl.value.trim();
+                if (isValidGeminiKeyMT(v)) { try { localStorage.setItem('gemini_api_key', v); } catch(e) {} }
+            });
+        } catch(e) {}
+        // 前回の行動計画を表示（サイクルを回す）
+        try {
+            const data = JSON.parse(localStorage.getItem('emotionAnalyses') || '[]');
+            if (data.length) {
+                const last = data[data.length - 1];
+                const plan = [last.futureResponse, last.actionWhen && '【いつ】'+last.actionWhen, last.actionHow && '【何をする】'+last.actionHow, last.actionSign && '【サイン】'+last.actionSign].filter(Boolean).join('\n');
+                if (plan) {
+                    document.getElementById('prev-plan-text').textContent = '（'+(last.date||'')+'の記録より）\n' + plan;
+                    document.getElementById('prev-plan-box').classList.remove('hidden');
+                }
+            }
+        } catch(e) {}
+        // セルフチェック進捗
+        const chks = document.querySelectorAll('.rf-chk');
+        const prog = document.getElementById('rf-check-progress');
+        const upd = () => { const done=[...chks].filter(c=>c.checked).length; if(prog) prog.textContent = '― '+done+' / '+chks.length+' 完了'; };
+        chks.forEach(c=>c.addEventListener('change', upd)); upd();
+    });
+
+
+    // ── 対話モード ──
+    const DLG_STEPS = [
+      { field:'evaluation-good', label:'3. 評価（良かった点）', q:'まず「評価」からいきましょう。今回の経験で、良かった点・うまくいったことは何でしたか？', f:'そのとき、患者さんはどんな反応でしたか？' },
+      { field:'evaluation-bad', label:'3. 評価（悪かった点）', q:'では逆に、うまくいかなかったこと・後悔していることは何でしたか？', f:'その場面を、もう少し具体的に教えてください。何が起きていましたか？' },
+      { field:'analysis-factors', label:'4. 分析（要因）', q:'次は「分析」です。なぜそうなったと思いますか？要因を考えてみましょう（知識・経験・コミュニケーション・環境・タイミングなど）。', f:'要因は1つとは限りません。他に思い当たる要因はありますか？' },
+      { field:'analysis-alternative', label:'4. 分析（他の解釈）', q:'患者さんや指導者の立場からは、その場面はどう見えたでしょう？他の解釈や、別の行動の可能性はありますか？', f:'もし別の行動を取っていたら、どうなっていたと思いますか？' },
+      { field:'analysis-theory', label:'4. 分析（理論・データ）', q:'学んだ知識や理論、実習記録（SOAP）やアセスメントのデータと結びつけると、この経験はどう説明できますか？', f:'記録の中のどのデータが、その説明を裏づけますか？' },
+      { field:'learning', label:'5. 結論・学び', q:'ここまでを踏まえて、この経験から得た学び・気づきを、自分の言葉で言うと何ですか？', f:'その学びは、看護師としてのあなたのどんな力につながりますか？' },
+      { field:'future-response', label:'6. 行動計画（対応）', q:'最後に「行動計画」です。次に似た状況になったら、どう対応したいですか？', f:'その対応を取るために、準備しておくことはありますか？' },
+      { field:'action-when', label:'6. 行動計画（いつ）', q:'その計画は、いつ・どんな場面で実行しますか？', f:'' },
+      { field:'action-how', label:'6. 行動計画（何をする）', q:'その場面で、具体的に何をしますか？手順が分かるように教えてください。', f:'' },
+      { field:'action-sign', label:'6. 行動計画（サイン）', q:'計画がうまくいったと分かるサインは何でしょう？（患者さんの反応や、自分の状態で判断すると？）', f:'' }
+    ];
+    let dlgIndex = 0, dlgPhase = 'main', dlgBusy = false;
+
+    function dlgBubble(who, text){
+        const log = document.getElementById('dlg-log');
+        const div = document.createElement('div');
+        if (who === 'coach') {
+            div.style.cssText = 'background:#eef4fb;border:1px solid #d3e2f2;border-radius:10px;padding:8px 10px;margin:6px 40px 6px 0;white-space:pre-wrap;';
+            div.textContent = '🧑‍🏫 ' + text;
+        } else {
+            div.style.cssText = 'background:#eef7ee;border:1px solid #cfe3cf;border-radius:10px;padding:8px 10px;margin:6px 0 6px 40px;white-space:pre-wrap;';
+            div.textContent = text;
+        }
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+    }
+    function dlgProgress(){
+        document.getElementById('dlg-progress').textContent = dlgIndex >= DLG_STEPS.length ? '完了' : '質問 ' + (dlgIndex+1) + ' / ' + DLG_STEPS.length + '（' + DLG_STEPS[dlgIndex].label + '）';
+    }
+    function startDialogue(){
+        document.getElementById('dlg-panel').classList.remove('hidden');
+        document.getElementById('dlg-log').innerHTML = '';
+        dlgIndex = 0; dlgPhase = 'main';
+        dlgBubble('coach', '対話モードを始めます。質問に答えていくだけで大丈夫です。答えは下の入力欄に自動で入ります。短い答えのときは、深掘りの質問を1つします（スキップもできます）。');
+        dlgBubble('coach', DLG_STEPS[0].q);
+        dlgProgress();
+        document.getElementById('dlg-panel').scrollIntoView({ behavior:'smooth' });
+    }
+    function dlgWriteField(field, text){
+        const el = document.getElementById(field);
+        if (!el || !text) return;
+        el.value = el.value.trim() ? el.value.trim() + '\n' + text : text;
+    }
+    async function dlgMaybeFollowup(step, answer){
+        if (!step.f) return null;
+        try {
+            const prompt = 'あなたは看護学生のリフレクションのコーチです。段階「' + step.label + '」について学生が次のように答えました：\n' + answer + '\n\n答えを深めるための短い質問を1つだけ、日本語で返してください。解釈や助言はせず、質問文のみを返してください。';
+            const q = await callAI(prompt);
+            return (q || '').trim() || step.f;
+        } catch(e) { return step.f; }
+    }
+    async function sendDialogue(){
+        if (dlgBusy || dlgIndex >= DLG_STEPS.length) return;
+        const input = document.getElementById('dlg-input');
+        const answer = input.value.trim();
+        if (!answer) return;
+        input.value = '';
+        const step = DLG_STEPS[dlgIndex];
+        dlgBubble('me', answer);
+        dlgWriteField(step.field, answer);
+        if (dlgPhase === 'main' && answer.length < 30 && step.f) {
+            dlgPhase = 'followup';
+            dlgBusy = true;
+            const thinking = dlgBubble('coach', '…');
+            const q = await dlgMaybeFollowup(step, answer);
+            thinking.textContent = '🧑‍🏫 ' + q + '（答えても、スキップしても大丈夫です）';
+            dlgBusy = false;
+            return;
+        }
+        dlgAdvance();
+    }
+    function skipDialogue(){
+        if (dlgIndex >= DLG_STEPS.length) return;
+        if (dlgPhase === 'followup') { dlgPhase = 'main'; dlgAdvance(); return; }
+        dlgAdvance();
+    }
+    function dlgAdvance(){
+        dlgIndex++; dlgPhase = 'main';
+        if (dlgIndex >= DLG_STEPS.length) {
+            dlgBubble('coach', '対話はここまでです。お疲れさまでした。答えは下の入力欄（評価・分析・学び・行動計画）に入っています。読み返して整えたら、「サマリーを生成する」→「記録を保存する」で仕上げてください。');
+            dlgProgress();
+            return;
+        }
+        dlgBubble('coach', DLG_STEPS[dlgIndex].q);
+        dlgProgress();
+    }
+
+
+    // ── AI最終チェック（指摘のみ・書き直しなし）──
+    function collectReflectionStages(){
+        return [
+            ['0. 前回の行動計画の実施結果', getV('followup')],
+            ['1. 状況', getV('situation')],
+            ['2. 感情', getV('emotions') + ' 主な感情：' + document.getElementById('primary-emotion').value + ' 強さ：' + document.getElementById('intensity').value],
+            ['3. 評価（良かった点）', getV('evaluation-good')],
+            ['3. 評価（悪かった点）', getV('evaluation-bad')],
+            ['4. 分析（要因）', getV('analysis-factors')],
+            ['4. 分析（他の解釈）', getV('analysis-alternative')],
+            ['4. 分析（理論・データ）', getV('analysis-theory')],
+            ['4. 分析（まとめ）', getV('reflection')],
+            ['5. 結論・学び', getV('learning')],
+            ['6. 行動計画（対応）', getV('future-response')],
+            ['6. 行動計画（いつ）', getV('action-when')],
+            ['6. 行動計画（何をする）', getV('action-how')],
+            ['6. 行動計画（サイン）', getV('action-sign')]
+        ];
+    }
+    function localFinalCheck(stages){
+        let out = '【簡易チェック（AI未接続のため、文字数ベースの目安です）】\n';
+        stages.forEach(([k,v])=>{
+            const n = (v||'').length;
+            const mark = (n === 0 && k.indexOf('0.') === 0) ? '― 未記入（前回計画がない場合は記入不要）'
+                : n === 0 ? '△ 未記入' : (n < 30 ? '△ 薄い（'+n+'字）' : (n < 80 ? '○ 書けている（'+n+'字）' : '◎ しっかり書けている（'+n+'字）'));
+            out += k + '：' + mark + '\n';
+        });
+        out += '\n確認ポイント：\n・分析で挙げた「要因」に、行動計画が対応していますか？\n・評価で挙げた悪かった点は、分析と学びで回収されていますか？\n・行動計画に「いつ・何を」が入っていますか？';
+        return out;
+    }
+    async function aiFinalCheck(){
+        const box = document.getElementById('final-check-result');
+        box.classList.remove('hidden');
+        box.textContent = '最終チェック中...';
+        const stages = collectReflectionStages();
+        const body = stages.map(([k,v])=>'【'+k+'】\n'+(v || '（未記入）')).join('\n\n');
+        const prompt = 'あなたは看護学生のリフレクションを添削指導する教員です。学生が書いたギブスのリフレクションサイクル全体を読み、最終チェックをしてください。重要な制約：学生の文章を書き直したり、完成文を作ったりしないでください。指摘と問いだけを返してください。\n\n' + body + '\n\n出力は日本語で、次の4部構成で簡潔に：\n1. 段階ごとの充足度（各段階に ◎/○/△ と、その理由を一言）\n2. つながりの指摘（0.前回計画の実施結果が今回の評価・分析・新たな行動計画につながっているか ※0.は前回計画がある場合のみで、未記入を減点しない、分析の要因と行動計画の対応、評価で挙げた点が分析・学びで回収されているか、事実と解釈が混ざっていないか。あわせて看護過程の実施・評価の視点で、実施前に患者の変化を確認したか、目標の到達レベルと達成・未達成の要因が書かれているか、評価の結論（解決・一部解決・未解決・新たな問題）と計画の継続・終結・修正の判断があるかも見る）\n3. 薄い部分を深めるための問い（2〜3問）\n4. 表現の例示（直すべき文がある場合のみ、最大2つ。「例：」として示し、本文の書き換えはしない）';
+        try {
+            const text = await callAI(prompt);
+            box.textContent = text;
+        } catch(e) {
+            box.textContent = localFinalCheck(stages) + '\n\n（AIチェックを利用できませんでした：' + (e.message || e) + '）';
+        }
+        box.scrollIntoView({ behavior:'smooth' });
+    }
+
+    function importFromNurseTecho(){
+        let records = [];
+        try { records = JSON.parse(localStorage.getItem('nurseRecords3') || '[]'); } catch(e) {}
+        if (!records.length) { alert('ナース手帖の記録が見つかりませんでした。同じブラウザで先に記録を保存してください。'); return; }
+        let r = null;
+        let payload = null;
+        try { const raw = localStorage.getItem('nurse_techo_to_matome'); if (raw) payload = JSON.parse(raw); } catch(e) {}
+        if (payload && payload.recordId != null) {
+            const hit = records.find(x => String(x.id) === String(payload.recordId));
+            if (hit) {
+                const when = payload.savedAt ? new Date(payload.savedAt).toLocaleString('ja-JP') : '日時不明';
+                if (confirm('ナース手帖から送られた記録を取り込みますか？\n\n送信日時：' + when + '\n事例：' + (payload.caseLabel || '（なし）') + '\n記録日：' + (payload.recordDate || '') + '\n\n「キャンセル」で一覧から選び直せます。')) {
+                    r = hit;
+                }
+            }
+        }
+        if (!r) {
+            const list = records.slice(0, 10).map((x,i)=> (i+1)+'. '+(x.date||'')+' '+(x.title||'（無題）')+'（'+(x.disease||'')+'）').join('\n');
+            const ans = prompt('取り込む記録の番号を入力してください：\n\n' + list, '1');
+            if (!ans) return;
+            r = records[parseInt(ans,10)-1];
+            if (!r) { alert('番号が正しくありません。'); return; }
+        }
+        const lines = [
+            '【実習記録より】'+(r.date||'')+' '+(r.dept||'')+' テーマ：'+(r.title||''),
+            '患者：'+(r.age||'')+'歳 '+(r.gender||'')+' 主疾患：'+(r.disease||'')+' 既往：'+(r.history||'')+' 経過：'+(r.admission||''),
+            '【S】'+(r.soapS||''),
+            '【O】バイタル：'+(r.soapVital||'')+' フィジカル：'+(r.soapPhysical||'')+' '+(r.soapO||''),
+            '【A】'+(r.soapA||''),
+            '【P】'+(r.soapP||'')
+        ];
+        const sit = document.getElementById('situation');
+        sit.value = sit.value.trim() ? sit.value.trim() + '\n\n' + lines.join('\n') : lines.join('\n');
+        const learnEl = document.getElementById('learning');
+        if (r.learning && !learnEl.value) learnEl.value = r.learning;
+        const futEl = document.getElementById('future-response');
+        if (r.issue && !futEl.value) futEl.value = '（記録の「明日への課題」より）' + r.issue;
+        alert('ナース手帖の記録を取り込みました。状況・学び・対応計画の下書きに入っています。自分の言葉で書き直してください。');
+    }
+
+    async function aiCoach(){
+        const box = document.getElementById('coach-result');
+        box.classList.remove('hidden');
+        box.textContent = 'AIコーチが問いを作成中...';
+        const stages = [
+            ['1. 状況', getV('situation')],
+            ['2. 感情', getV('emotions') + ' 主な感情：' + document.getElementById('primary-emotion').value],
+            ['3. 評価（良かった点）', getV('evaluation-good')],
+            ['3. 評価（悪かった点）', getV('evaluation-bad')],
+            ['4. 分析（要因）', getV('analysis-factors')],
+            ['4. 分析（他の解釈）', getV('analysis-alternative')],
+            ['4. 分析（理論・データ）', getV('analysis-theory')],
+            ['5. 結論・学び', getV('learning')],
+            ['6. 行動計画', [getV('future-response'), getV('action-when'), getV('action-how')].filter(Boolean).join(' ')]
+        ];
+        const body = stages.map(([k,v])=>'【'+k+'】\n'+(v || '（未記入）')).join('\n\n');
+        const prompt = 'あなたは看護学生のリフレクションを支援するコーチです。学生が書いたギブスのリフレクションサイクルの内容を読み、代わりに振り返りを書いたり解釈を断定したりせず、「問い」によって学生自身の気づきを深める支援をしてください。\n\n' + body + '\n\n出力は次の形で、日本語で簡潔に：\n1. 書けていない・薄い段階の指摘（段階名を挙げて、なぜ大事かを一言）\n2. 段階ごとに1つずつ、答えではなく深めるための問い（合計5〜7問）\n3. 行動計画が具体的でない場合は、具体化するための問いを必ず1つ含めること';
+        try {
+            const text = await callAI(prompt);
+            box.textContent = text;
+        } catch(e) {
+            box.textContent = 'AIコーチを呼び出せませんでした：' + (e.message || e);
+        }
+    }
+    </script>
+<script>
+// ── 自動保存・復元（画面を移っても入力が消えないように） ──
+(function () {
+  var KEY = 'matome_autosave';
+  var EXCLUDE = { 'api-key': 1, 'dlg-input': 1 };
+  var timer = null;
+  function fields() {
+    return Array.prototype.slice.call(document.querySelectorAll('textarea[id], input[id], select[id]'))
+      .filter(function (el) { return !EXCLUDE[el.id] && el.type !== 'password' && el.type !== 'file'; });
+  }
+  function autosave() {
+    try {
+      var data = { values: {}, checks: [], savedAt: new Date().toISOString() };
+      var has = false;
+      fields().forEach(function (el) {
+        data.values[el.id] = el.value;
+        if (el.id === 'intensity') { if (el.value !== '5') has = true; }
+        else if (el.value && el.value.trim()) has = true;
+      });
+      document.querySelectorAll('.rf-chk').forEach(function (c) { data.checks.push(c.checked); });
+      if (!has && !data.checks.some(Boolean)) { try{localStorage.removeItem(KEY);}catch(e){} return; }
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function autosaveSoon() { clearTimeout(timer); timer = setTimeout(autosave, 600); }
+  document.addEventListener('input', autosaveSoon);
+  document.addEventListener('change', autosaveSoon);
+  window.addEventListener('pagehide', autosave);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') autosave(); });
+  window.addEventListener('load', function () {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || !data.values) return;
+      var restored = false;
+      fields().forEach(function (el) {
+        var saved = data.values[el.id];
+        if (saved == null || saved === '') return;
+        // 強さスライダーは初期値(5)が入っているため、空欄でなくても復元する
+        if (el.type === 'range') {
+          if (String(el.value) !== String(saved)) { el.value = saved; restored = true; }
+        } else if (!el.value) {
+          el.value = saved;
+          restored = true;
+        }
+      });
+      var intensityEl = document.getElementById('intensity');
+      var intensityVal = document.getElementById('intensity-value');
+      if (intensityEl && intensityVal) intensityVal.textContent = intensityEl.value;
+      var primaryEl = document.getElementById('primary-emotion');
+      var otherBox = document.getElementById('other-emotion-container');
+      if (primaryEl && otherBox) otherBox.classList.toggle('hidden', primaryEl.value !== 'その他');
+      if (Array.isArray(data.checks)) {
+        document.querySelectorAll('.rf-chk').forEach(function (c, i) {
+          if (data.checks[i]) { c.checked = true; c.dispatchEvent(new Event('change')); restored = true; }
+        });
+      }
+      if (restored) {
+        var when = data.savedAt ? new Date(data.savedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        var note = document.createElement('div');
+        note.style.cssText = 'background:#e8f4f8;border:1px solid #b8d8e8;border-radius:10px;padding:10px 14px;margin:12px;font-size:13px;color:#1f4a5a';
+        note.textContent = '↩️ 前回の入力を復元しました（' + when + ' 自動保存）。新しく書き始める場合は、各欄を書き換えてください。';
+        document.body.insertBefore(note, document.body.children[1] || null);
+      }
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

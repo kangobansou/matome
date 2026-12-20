@@ -259,6 +259,7 @@ button:disabled { opacity: .55; cursor: wait; }
 @media print {
   body { background: #fff !important; padding: 0 !important; }
   body > * { display: none !important; }
+  #helpModal, .help-open-btn { display: none !important; }
   body > #summary-container { display: block !important; box-shadow: none; margin: 0; padding: 0; }
   #summary-container button, #summary-container #final-check-result, #summary-container #summary-action-status { display: none !important; }
 }
@@ -270,6 +271,20 @@ button:disabled { opacity: .55; cursor: wait; }
 }
 .series-nav-link:hover { border-color: var(--series-accent); }
 .series-nav-link.active { background: var(--series-accent); border-color: var(--series-accent); color: #fff; font-weight: 700; }
+/* ── 使い方モーダル（説明は別窓） ── */
+.help-open-btn{background:#fff;border:1px solid var(--series-border);border-radius:999px;padding:4px 12px;margin:0;font-size:.85rem;font-weight:700;color:var(--series-primary-dark);cursor:pointer}
+.help-open-btn:hover{background:#eef4fb}
+#helpModal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(20,35,30,.55);padding:14px;overflow-y:auto}
+#helpModal.open{display:block}
+.help-dialog{max-width:640px;margin:24px auto;background:#fff;border-radius:14px;padding:20px 20px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);line-height:1.7;font-size:.92rem}
+.help-dialog h2{margin:0 0 4px;font-size:1.15rem}
+.help-dialog h3{margin:16px 0 4px;font-size:1rem;color:var(--series-primary-dark);border-bottom:2px solid #e3efe9;padding-bottom:2px}
+.help-dialog p,.help-dialog li{margin:4px 0}
+.help-dialog ol,.help-dialog ul{margin:4px 0;padding-left:22px}
+.help-dialog .small{font-size:.8rem;color:#666}
+.help-close-btn{display:block;width:100%;margin:18px 0 0;padding:14px;font-size:1rem;background:var(--series-primary);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.help-close-btn:hover{background:var(--series-primary-dark)}
+.help-warn{background:#fff3cd;border:1px solid #e0a800;border-radius:8px;padding:10px 12px;color:#664d03}
 </style>
 
 <style>
@@ -299,14 +314,15 @@ h1{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="series-header"><a class="series-brand" href="https://kangobansou.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link" href="https://kangobansou.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://kangobansou.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://kangobansou.github.io/kanrenzu/">関連図</a><a class="series-nav-link active" href="https://kangobansou.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://kangobansou.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://kangobansou.github.io/">🏠 ハブ</a></nav></header>
+<header class="series-header"><a class="series-brand" href="https://masayukiosato-ops.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link" href="https://masayukiosato-ops.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/kanrenzu/">関連図</a><a class="series-nav-link active" href="https://masayukiosato-ops.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/">🏠 ハブ</a><button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></nav></header>
 
     <h1>まとめ - ギブスのリフレクション振り返り支援</h1>
     
     <div class="container">
-        <h2>ギブスのリフレクションサイクルとは</h2>
-        <p>ギブスのリフレクションサイクルは、経験から学ぶための構造化された方法で、6つのステップで構成されています：</p>
-        
+        <details>
+        <summary style="font-weight:bold;cursor:pointer;">ギブスのリフレクションサイクルとは（6段階の図を開く）</summary>
+        <p>経験から学ぶための構造化された方法で、6つのステップで構成されています。丸をタップすると各段階の説明が出ます。</p>
+
         <div class="cycle-diagram">
             <div class="cycle-step step-1" onclick="showStepInfo(1)">1. 説明<br>(Description)</div>
             <div class="cycle-step step-2" onclick="showStepInfo(2)">2. 感情<br>(Feelings)</div>
@@ -320,11 +336,12 @@ h1{overflow-wrap:anywhere}
             <h3 id="stepTitle"></h3>
             <p id="stepDescription"></p>
         </div>
+        </details>
     </div>
     
     <div class="container">
         <h2>振り返り入力</h2>
-        <p>このツールは、ギブスのリフレクションサイクルに沿って振り返りを進める支援ツールです。AIはあなたの代わりに解釈や文章を書かず、問いと観点を返します。考えるのはあなた自身です。AIの出力は、考える順番を示す参考例です。丸写しせず、自分の言葉で書き直してください。根拠が自分の観察と合っているか、必ず確かめてください。</p>
+        <p>ギブスの6段階で振り返ります。AIは問いと観点だけを返し、あなたの文章は書き直しません。初めての方は <button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button> を開いてください。</p>
         
         <div class="tab-container">
             <button class="tab active" onclick="openTab(event, 'input-tab')">入力</button>
@@ -333,7 +350,7 @@ h1{overflow-wrap:anywhere}
         </div>
         
         <div id="input-tab" class="tab-content active">
-            <div role="alert" style="margin:0 0 12px;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報（氏名・ID等）は入力しないでください。入力内容はAI分析のためGoogle（Gemini）へ送信されます。<br>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など、組み合わせで特定できる情報。<br>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</div>
+            <div role="alert" style="margin:0 0 12px;padding:10px 14px;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#664d03;font-size:13px;line-height:1.6;">⚠️ 患者さんを特定できる情報は入力しないでください（AI使用時はGoogleへ送信されます）。OK例「70代男性、肺炎で入院中」／NG例：氏名・病院名・入院日など。学校・実習先のAI規定も確認を。詳しくは <button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></div>
             <div id="prev-plan-box" class="hidden" style="background:#fdf6ec;border:1px solid #e8d5ae;border-radius:8px;padding:12px;margin-bottom:14px;">
                 <strong>🔁 前回の行動計画（サイクルを回す）</strong>
                 <p id="prev-plan-text" style="white-space:pre-wrap;margin:8px 0;"></p>
@@ -574,8 +591,43 @@ h1{overflow-wrap:anywhere}
         <p id="summary-action-status" aria-live="polite" style="font-size:.85rem;color:#555;min-height:1.2em;"></p>
         <div id="final-check-result" class="hidden" style="background:#fff8ec;border:1px solid #e8d5ae;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;text-align:left;"></div>
     </div>
-    
+
+    <div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" onclick="if(event.target===this)closeHelp()">
+    <div class="help-dialog">
+    <h2 id="helpTitle">？ まとめ（ギブスのリフレクション）の使い方</h2>
+    <p class="small">初めての方へ。あとからでも上の「？ 使い方」ボタンで開けます。</p>
+    <h3>3ステップで振り返る</h3>
+    <ol>
+    <li><b>ギブスの6段階で振り返る：</b>まず「1. 状況の説明」「2. 感情」を入力（同じブラウザなら「ナース手帖の記録から材料を取り込む」も可）。下の欄で「3. 評価」「4. 分析」「5. 結論」「6. 行動計画」まで自分の言葉で書きます。6段階の図は画面上の見出しを開くと見られます。</li>
+    <li><b>AIコーチの質問に答える：</b>「基本の問いを見る（AIなし）」「AIに問いをもらう」「AIコーチに問いをもらう」「対話モード」「AI最終チェック」が使えます。<b>AIは質問と観点で伴走するだけで、解釈や完成文は作らず、あなたの文章を書き直しません。</b>考えるのも書くのも、あなた自身です。</li>
+    <li><b>行動計画と次回フォロー：</b>行動計画は「いつ・何をするか・うまくいったサイン」まで具体的に。保存前セルフチェックのあと「サマリーを生成する」「記録を保存する」で残せます（印刷・PDF・コピー・共有も可）。保存した行動計画は次回冒頭に表示され、実施結果を書くところから次の振り返りを始められます。過去分は「履歴」、感情の傾向は「感情の集計」タブで見られます。</li>
+    </ol>
+    <h3>大事な約束</h3>
+    <div class="help-warn">
+    <ul>
+    <li><b>患者さんを特定できる情報は入力しない。</b>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など組み合わせで特定できる情報。</li>
+    <li>入力内容はAI分析のためGoogle（Gemini）へ送信されます。APIキーはこのブラウザ内にだけ保存されます。</li>
+    <li><b>AIの出力は、考える順番を示す参考例です。丸写しせず、自分の言葉で書き直してください。</b>根拠が自分の観察と合っているか、必ず確かめてください。</li>
+    <li>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</li>
+    </ul>
+    </div>
+    <h3>困ったとき</h3>
+    <ul>
+    <li>AIが動かない：Gemini APIキー（Google AI Studioで無料取得、他ツールと共通でこのブラウザに保存）と通信環境を確認。利用制限のときは少し待って再試行。キーがなくても「基本の問い」と入力・保存は使えます。</li>
+    <li>入力が消えた気がする：入力中の内容は自動保存され、再読み込みで復元されます。保存した記録は「履歴」タブにあります。どちらもこのブラウザ内だけなので、別端末では見られません。大事なものはサマリーをコピー・共有して残してください。</li>
+    <li>ナース手帖から取り込めない：同じブラウザで先にナース手帖の記録を保存してください。</li>
+    <li>印刷したい：「サマリーを生成する」のあと「印刷する（サマリーのみ）」を押してください。</li>
+    </ul>
+    <button type="button" class="help-close-btn" id="helpCloseBtn" onclick="closeHelp()">閉じる</button>
+    </div>
+    </div>
+
     <script>
+        const HELP_SEEN_KEY='matome_help_seen_v1';
+        function openHelp(){var m=document.getElementById('helpModal');if(m){m.classList.add('open');var b=document.getElementById('helpCloseBtn');if(b)b.focus();}}
+        function closeHelp(){var m=document.getElementById('helpModal');if(m)m.classList.remove('open');try{localStorage.setItem(HELP_SEEN_KEY,'1');}catch(e){}}
+        document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHelp();});
+        document.addEventListener('DOMContentLoaded',function(){var seen=false;try{seen=localStorage.getItem(HELP_SEEN_KEY)==='1';}catch(e){}if(!seen)openHelp();});
         function escHtmlMT(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
         function isValidGeminiKeyMT(v){return /^(AIza|AQ\.)[0-9A-Za-z_.-]{20,}$/.test(String(v||'').trim());}
         // 保存されたデータを格納する配列

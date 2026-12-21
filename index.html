@@ -312,9 +312,49 @@ h1{overflow-wrap:anywhere}
   .app-header h1{font-size:19px}
 }
 </style>
+<style>
+/* design-prototype-v2: 共通モダンデザイン＋API欄位置調整 */
+:root{--modern-bg:#f7faf9;--modern-surface:#fff;--modern-surface2:#f3f7f5;--modern-border:rgba(15,118,110,.10);--modern-text:#16211e;--modern-text2:#4c5d57;--modern-text3:#84948e;--modern-shadow:0 10px 30px rgba(15,60,55,.08);--modern-shadow-lg:0 16px 40px rgba(15,60,55,.13)}
+body{background:radial-gradient(1000px 440px at 50% -160px,rgba(45,212,191,.16),transparent 65%),linear-gradient(180deg,#fbfdfc,#f3f7f5)!important;color:var(--modern-text)}
+.series-header{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(15,118,110,.10);box-shadow:0 8px 24px rgba(15,60,55,.07);height:auto!important;min-height:0!important}
+.series-nav-link,.help-open-btn{border:1px solid transparent!important;background:rgba(241,245,244,.9)!important;border-radius:999px!important;padding:6px 14px!important}
+.series-nav-link:hover{border-color:rgba(13,148,136,.35)!important}
+.series-nav-link.active{background:linear-gradient(135deg,#14b8a6,#0f766e)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(13,148,136,.30)}
+button{border-radius:999px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{background:#f3f6f5;border:1.5px solid transparent;border-radius:14px;outline:none}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,textarea:focus,select:focus{background:#fff;border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+.help-dialog{border-radius:24px!important;padding:26px!important;box-shadow:0 24px 60px rgba(15,60,55,.25)!important}
+.help-close-btn{border-radius:999px!important;padding:15px!important;background:linear-gradient(135deg,#14b8a6,#0f766e)!important;color:#fff!important;box-shadow:0 10px 22px rgba(13,148,136,.28)}
+.api-prominent{outline:2px solid rgba(20,184,166,.55)!important;outline-offset:2px;box-shadow:0 14px 34px rgba(13,148,136,.20)!important}
+.api-at-bottom{margin-top:28px!important;margin-bottom:36px!important}
+.api-key-banner{max-width:920px;margin:16px auto;padding:16px 20px;background:rgba(255,255,255,.92);border:2px solid rgba(20,184,166,.55);border-radius:20px;box-shadow:0 14px 34px rgba(13,148,136,.20);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;line-height:1.6}
+.api-key-banner button{background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;border:0;padding:11px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(13,148,136,.28)}
+@media(max-width:680px){.api-key-banner{margin:14px}.help-dialog{padding:20px!important}}
+
+/* design-prototype-v2: まとめ（青アクセント、ギブス段階色は保持） */
+body>h1{max-width:920px;margin:28px auto 6px;padding:0 20px;font-size:26px;color:var(--modern-text);letter-spacing:.01em}
+.container{max-width:920px;margin:16px auto!important;border:none!important;border-radius:24px!important;box-shadow:var(--modern-shadow)!important;background:#fff!important;padding:26px!important}
+.container h2{color:var(--modern-text);border-bottom:none!important}
+.tab-container{background:#eef3f1!important;border:none!important;border-radius:999px!important;padding:5px!important;gap:4px;display:flex}
+.tab{flex:1;border:none!important;border-radius:999px!important;background:transparent!important;padding:10px 12px!important}
+.tab.active{background:#fff!important;color:#1d4ed8!important;box-shadow:0 4px 14px rgba(15,60,55,.10)}
+.form-group label{font-weight:700;color:var(--modern-text2)}
+textarea,input[type=text],input[type=password],select{border-radius:14px!important;padding:12px 14px!important;width:100%;box-sizing:border-box}
+button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2);padding:11px 20px;cursor:pointer;font-weight:700}
+.ai-button,#analyze-btn{background:linear-gradient(135deg,#3b82f6,#1d4ed8)!important;color:#fff!important;border:none!important;box-shadow:0 10px 22px rgba(37,99,235,.28)}
+.ai-settings-box{border:1px solid var(--modern-border)!important;border-radius:20px!important;background:#fbfdfc!important;box-shadow:var(--modern-shadow);padding:18px!important;margin:18px 0!important}
+.cycle-step{box-shadow:0 8px 20px rgba(15,60,55,.14)}
+#stepInfo{border:none!important;border-radius:18px!important;background:#f3f7f5!important;padding:16px!important}
+.emotion-patterns,.ai-analysis{border:none!important;border-radius:20px!important;box-shadow:var(--modern-shadow)!important;background:#fff!important;padding:20px!important}
+.badge{border-radius:999px!important}
+@media(max-width:680px){body>h1{font-size:22px;margin-top:22px}.container{margin:12px 14px!important;padding:20px!important;border-radius:20px!important}}
+
+</style>
+<style>@media print{.api-prominent,.api-at-bottom,.api-key-banner{display:none!important}}
+</style>
 </head>
 <body>
-<header class="series-header"><a class="series-brand" href="https://masayukiosato-ops.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link" href="https://masayukiosato-ops.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/kanrenzu/">関連図</a><a class="series-nav-link active" href="https://masayukiosato-ops.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://masayukiosato-ops.github.io/">🏠 ハブ</a><button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></nav></header>
+<header class="series-header"><a class="series-brand" href="https://kangobansou.github.io/">🩺 看護実習サポート</a><nav class="series-nav"><a class="series-nav-link" href="https://kangobansou.github.io/14koumoku/">14項目</a><a class="series-nav-link" href="https://kangobansou.github.io/Nurse-techo/">ナース手帖</a><a class="series-nav-link" href="https://kangobansou.github.io/kanrenzu/">関連図</a><a class="series-nav-link active" href="https://kangobansou.github.io/matome/">まとめ</a><a class="series-nav-link" href="https://kangobansou.github.io/Shinzo/Shinzo.html">心電図</a><a class="series-nav-link" href="https://kangobansou.github.io/">🏠 ハブ</a><button type="button" class="help-open-btn" onclick="openHelp()">？ 使い方</button></nav></header>
 
     <h1>まとめ - ギブスのリフレクション振り返り支援</h1>
     
@@ -1581,6 +1621,23 @@ ${selfTalk || '記入なし'}
       }
     } catch (e) {}
   });
+})();
+</script>
+<script>
+/* design-prototype-v2: APIキー欄の位置（未入力=上部で案内／入力済み=一番下） */
+(function(){
+  var box=document.querySelector('.ai-settings-box'); if(!box) return;
+  var placeholder=document.createComment('api-box-original-position');
+  box.parentNode.insertBefore(placeholder,box);
+  function hasKey(){ try{ return !!(localStorage.getItem('gemini_api_key')||'').trim(); }catch(e){ return false; } }
+  function evaluate(){
+    if(hasKey()){ var r=document.getElementById('summary-container'); if(r&&r.parentNode) r.parentNode.insertBefore(box,r.nextSibling); else document.body.appendChild(box); box.classList.remove('api-prominent'); box.classList.add('api-at-bottom'); }
+    else{ var t=document.getElementById('input-tab'); if(t) t.insertBefore(box,t.firstChild); box.classList.add('api-prominent'); box.classList.remove('api-at-bottom'); }
+  }
+  box.querySelectorAll('input').forEach(function(el){ el.addEventListener('blur',function(){ setTimeout(evaluate,150); }); });
+  box.querySelectorAll('button').forEach(function(el){ el.addEventListener('click',function(){ setTimeout(evaluate,500); }); });
+  window.addEventListener('storage',function(e){ if(e.key==='gemini_api_key') evaluate(); });
+  evaluate();
 })();
 </script>
 </body>

@@ -1662,5 +1662,36 @@ ${selfTalk || '記入なし'}
   evaluate();
 })();
 </script>
+<script>
+/* ai-consent-gate: 同意チェックでAIボタンを有効化（画面ごとに再同意、保存しない） */
+(function(){
+  function sync(){
+    document.querySelectorAll('.ai-consent-check').forEach(function(cb){
+      var btn=document.getElementById(cb.getAttribute('data-target'));
+      if(btn) btn.disabled=!cb.checked;
+    });
+  }
+  document.querySelectorAll('.ai-consent-check').forEach(function(cb){
+    cb.addEventListener('change',sync);
+  });
+  window.__aiConsentOk=function(){
+    return document.querySelectorAll('.ai-consent-check:checked').length>0;
+  };
+  // 既存コードがボタンを再有効化しても、未同意なら無効に戻す
+  var obs=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.attributeName!=='disabled')return;
+      var btn=m.target;
+      var cb=document.querySelector('.ai-consent-check[data-target="'+btn.id+'"]');
+      if(cb&&!cb.checked&&!btn.disabled)btn.disabled=true;
+    });
+  });
+  document.querySelectorAll('.ai-consent-check').forEach(function(cb){
+    var btn=document.getElementById(cb.getAttribute('data-target'));
+    if(btn)obs.observe(btn,{attributes:true,attributeFilter:['disabled']});
+  });
+  sync();
+})();
+</script>
 </body>
 </html>

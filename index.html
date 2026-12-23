@@ -403,7 +403,8 @@ button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2)
             <div style="display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e0e0e0;">
                 <textarea id="dlg-input" rows="2" style="flex:1;" placeholder="ここに答えを書いてください"></textarea>
                 <div style="display:flex;flex-direction:column;gap:6px;">
-                    <button id="dlg-send-btn" onclick="sendDialogue()" style="background:#0288d1;color:#fff;">送信</button>
+                    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="dlg-send-btn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button id="dlg-send-btn" onclick="sendDialogue()" style="background:#0288d1;color:#fff;" disabled>送信</button>
                     <button onclick="dlgVoice()" style="background:#eee;">🎤 音声</button>
                     <button onclick="skipDialogue()" style="background:#eee;">スキップ</button>
                 </div>
@@ -497,7 +498,8 @@ button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2)
             </div>
 
             <button id="analyze-btn" onclick="analyzeEmotions()">基本の問いを見る（AIなし）</button>
-            <button id="ai-analyze-btn" class="ai-button" onclick="aiAnalyzeEmotions()">🤝 AIに問いをもらう（書き直しはしません）</button>
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="ai-analyze-btn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button id="ai-analyze-btn" class="ai-button" onclick="aiAnalyzeEmotions()" disabled>🤝 AIに問いをもらう（書き直しはしません）</button>
         </div>
         
         <div id="history-tab" class="tab-content">
@@ -613,7 +615,8 @@ button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2)
                 <label style="display:block;padding:3px 0;"><input type="checkbox" class="rf-chk"> 行動計画に「いつ・何を・どうやって」が入っている</label>
             </div>
         </div>
-        <button id="ai-coach-btn" onclick="aiCoach()" class="ai-button">🤝 AIコーチに問いをもらう</button>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="ai-coach-btn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button id="ai-coach-btn" onclick="aiCoach()" class="ai-button" disabled>🤝 AIコーチに問いをもらう</button>
         <div id="coach-result" class="hidden" style="background:#eef4fb;border:1px solid #b9cfe8;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;"></div>
 
 
@@ -628,7 +631,8 @@ button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2)
         <button onclick="saveToPDF()">PDFに保存</button>
         <button onclick="shareSummary()">📤 共有・保存する</button>
         <button onclick="copySummary()">📋 サマリーをコピー</button>
-        <button id="ai-final-check-btn" onclick="aiFinalCheck()" class="ai-button">🔍 AI最終チェック（書き直しはしません）</button>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;margin:8px 0;cursor:pointer"><input type="checkbox" class="ai-consent-check" data-target="ai-final-check-btn" style="margin-top:3px;flex-shrink:0"><span>個人を特定できる情報を含んでいないこと、および出力を実際の患者への医療・看護判断に使用しないことを確認しました</span></label>
+<button id="ai-final-check-btn" onclick="aiFinalCheck()" class="ai-button" disabled>🔍 AI最終チェック（書き直しはしません）</button>
         <p id="summary-action-status" aria-live="polite" style="font-size:.85rem;color:#555;min-height:1.2em;"></p>
         <div id="final-check-result" class="hidden" style="background:#fff8ec;border:1px solid #e8d5ae;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;text-align:left;"></div>
     </div>
@@ -848,6 +852,8 @@ button{background:#f1f5f4;border:1px solid transparent;color:var(--modern-text2)
         // Gemini API呼び出し（キーはURLではなくヘッダーで送る）
         let aiCallInProgress = false;
         async function callGeminiAPI(prompt, apiKey) {
+            if(!window.__aiConsentOk || !window.__aiConsentOk()) throw new Error('同意チェックを確認してから実行してください。');
+            prompt += window.__AI_SAFETY__;
             const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 60000);
